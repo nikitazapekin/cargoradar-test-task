@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, View, StyleSheet, TouchableOpacity, FlatList, Keyboard } from 'react-native';
+import { Text, View, StyleSheet, TouchableOpacity, Keyboard } from 'react-native';
 import Icon from '@react-native-vector-icons/entypo';
 import { THEME, mainstyles } from '../theme';
 
@@ -30,22 +30,18 @@ export const DropDownListCustom = (props) => {
       {
         isShowList? 
           <View style={[styles.listContainer,stylesListContainer]}>
-            <FlatList 
-              data={data}
-              keyExtractor={(item,index)=>index+'q'}
-              renderItem={({item,index}) => ( <TouchableOpacity style={[styles.listItem,stylesItems]}
-              onPress={()=>{setValue(item),setIsShowList(false)}}
+            {data?.map((item, index) => (
+              <TouchableOpacity
+                key={`${item?.value ?? item?.title ?? index}-drl`}
+                style={[styles.listItem, stylesItems]}
+                onPress={() => {
+                  setValue(item);
+                  setIsShowList(false);
+                }}
               >
-                <Text style={[mainstyles.text14R,{color: THEME.GREY900}]}>{item?.title}</Text>
-              </TouchableOpacity>)}
-            />
-            {/* {data&&data.map((item,index)=>(
-              <TouchableOpacity key={index+'drl'}  style={[styles.listItem,stylesItems]}
-              onPress={()=>{setValue(item.value),setIsShowList(false)}}
-              >
-                <Text style={[mainstyles.text14R,{color: THEME.GREY900}]}>{item?.title}</Text>
+                <Text style={[mainstyles.text14R, { color: THEME.GREY900 }]}>{item?.title}</Text>
               </TouchableOpacity>
-            ))} */}
+            ))}
           </View>
         : null
         }

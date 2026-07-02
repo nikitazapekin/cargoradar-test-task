@@ -5,8 +5,6 @@ import { createNavigationContainerRef, NavigationContainer } from '@react-naviga
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 import RNBootSplash from "react-native-bootsplash";
-import messaging from '@react-native-firebase/messaging';
-
 //screens
 import { AuthScreen } from '../screens/AuthScreen';
 import { CreateProfileScreen } from '../screens/CreateProfileScreen';
@@ -20,7 +18,7 @@ import { TestScreen } from '../util/Admin/TestScreen';
 import { connectSocket } from '../util/socket/socket';
 import { AuthScreenTest } from '../util/Admin/AuthScreenTest';
 import { Alert } from 'react-native';
-import { getFCMToken, listenToNotifications, requestUserPermission } from '../util/Admin/testnotif';
+import { listenToNotifications } from '../util/notificationhelpers';
 import { GetData } from './GetData';
 // import { getVresion } from '../util/firebase';
 
@@ -102,10 +100,11 @@ export const AppNavigation = ({ navigation }) => {
   // },[])
 
 
-
   useEffect(() => {
-    listenToNotifications(dispatch);
-  }, []);
+    listenToNotifications(dispatch).catch((error) => {
+      console.warn('Failed to initialize push notification listeners:', error);
+    });
+  }, [dispatch]);
 
   //TODO добавить запрос формы и др данных до загрузки таб навигатора
   return (
