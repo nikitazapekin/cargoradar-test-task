@@ -20,6 +20,7 @@ import ListPoints from '../../components/ListPoints/ListPoints';
 import InfoAskWindow from '../../components/Modal/InfoAskWindow';
 import { HeaderTitleComponentNoBg } from '../../components/Headers/HeaderTitleComponentNoBg';
 import { DefaultBtnOutline } from '../../components/Buttons/DefaultBtnOutline';
+import { DropDownListCustom } from '../../components/DropDownListCustom';
 
 //functions && features && slice
 import { askResetTender, height, promptSuccCrTend, width } from '../../util/helperConst';
@@ -32,6 +33,15 @@ import { compressImages, getUrlUploadImage } from '../../util/uploadFilesHelper'
 import { uploadImages } from '../../store/features/Upload/uploadfiles';
 import { post } from '../../store/features/api/user-api';
 import { setUserFormDataFromDB } from '../../store/features/api/userInfoForms';
+
+const TRANSPORT_TYPES = [
+  { title: 'Тент', value: 'Тент' },
+  { title: 'Рефрижератор', value: 'Рефрижератор' },
+  { title: 'Изотерм', value: 'Изотерм' },
+  { title: 'Бортовой', value: 'Бортовой' },
+  { title: 'Контейнер', value: 'Контейнер' },
+  { title: 'Самосвал', value: 'Самосвал' },
+];
 
 const CreateTenderScreen = ({route,navigation}) => {
   console.log('\x1b[34m%s %s\x1b[0m \x1b[34m%s', 'screens > CreateTender > CreateTenderScreen.js', 'route:',route);
@@ -94,6 +104,10 @@ const CreateTenderScreen = ({route,navigation}) => {
     }
   }
 
+  const handleSelectTransportType = (item) => {
+    dispatch(setInfoTender({ type: 'transportType', data: item.value }))
+  }
+
   const handleEditPoint = (item,index,point) => {
     console.log('handleEditPoint: ', )
     if(point==='start'){
@@ -118,6 +132,7 @@ const CreateTenderScreen = ({route,navigation}) => {
       dataTender.data.name?.length>0||
       dataTender.data.description?.length>0||
       dataTender.data.price!==null||
+      dataTender.data.transportType||
       dataTender.startPoints?.length>0||
       dataTender.endPoints?.length>0
       ) {
@@ -300,6 +315,7 @@ const CreateTenderScreen = ({route,navigation}) => {
         'name':  dataTender.data?.name?.trim(),
         'description':  dataTender.data?.description?.trim(),
         'price': sum,
+        'transportType': dataTender.data?.transportType,
         'startPoints': updatedStartPoints, //dataTender.startPoints,
         'endPoints':  dataTender.endPoints,
         'route':  routeInfo,
@@ -402,6 +418,7 @@ const CreateTenderScreen = ({route,navigation}) => {
     // console.log('text', description)
     if((title !==null && title!==undefined && title?.trim()?.length > 0) ||
     (description !==null && title!==description && description?.trim()?.length > 0) ||
+      dataTender.data.transportType ||
       dataTender.startPoints?.length > 0 ||
       dataTender.endPoints?.length > 0
       ) {
@@ -560,6 +577,18 @@ const CreateTenderScreen = ({route,navigation}) => {
         
                     </View>
 
+                    <View style={[styles.whiteComponent, mainstyles.shadowPr10, styles.transportTypeWrapper]}>
+                      <DropDownListCustom
+                        text="Тип транспорта"
+                        data={TRANSPORT_TYPES}
+                        value={dataTender.data.transportType}
+                        setValue={handleSelectTransportType}
+                        stylesContainer={styles.dropContainer}
+                        baseStylesValue={styles.dropValue}
+                        stylesItems={styles.dropItem}
+                      />
+                    </View>
+
                     <View style={[styles.whiteComponent,mainstyles.shadowPr10, styles.midWrapperContent]}>
                       <View style={styles.midTopInner}>
                         <View style={styles.leftContainer}>
@@ -712,6 +741,12 @@ const CreateTenderScreen = ({route,navigation}) => {
                             :<Text style={[mainstyles.text14M,{color: THEME.GREY900}]}>-</Text>
                           }
                         </View>
+                        <View style={[mainstyles.rowalCjcSb,mainstyles.pV5]}>
+                          <Text style={[mainstyles.text14M,styles.textAddress]}>Тип транспорта:</Text>
+                          <Text style={[mainstyles.text14M,{color: THEME.GREY900}]}>
+                            {dataTender.data.transportType || '-'}
+                          </Text>
+                        </View>
 
 
                       </View>
@@ -834,6 +869,19 @@ const styles = StyleSheet.create({
   midWrapperContent: {
     // backgroundColor: 'pink',
     marginBottom: 20,
+  },
+  transportTypeWrapper: {
+    marginBottom: 20,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  },
+  dropContainer: {},
+  dropValue: {
+    borderBottomColor: THEME.GREY400,
+    borderBottomWidth: 1,
+  },
+  dropItem: {
+    backgroundColor: 'rgba(245,245,245,0.4)',
   },
   midTopInner: {
     // backgroundColor: 'yellow',

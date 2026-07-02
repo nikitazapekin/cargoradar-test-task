@@ -1,13 +1,10 @@
-import messaging, { getInitialNotification, getMessaging, getToken, onMessage, onNotificationOpenedApp, requestPermission } from '@react-native-firebase/messaging';
-import { Alert } from 'react-native';
-import { getApp } from '@react-native-firebase/app';
+import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, requestPermission } from '@react-native-firebase/messaging';
 import { setNavigationObjTo } from '../../store/features/userSlice';
 
-const app = getApp(); // инициализирует текущее Firebase-приложение
-const messagingInstance = getMessaging(app);
+const getMessagingInstance = () => getMessaging();
 
 export async function requestUserPermission() {
-  const authorizationStatus = await requestPermission(messagingInstance);
+  const authorizationStatus = await requestPermission(getMessagingInstance());
   if (authorizationStatus) {
     console.log('Permission status:', authorizationStatus);
   }
@@ -16,7 +13,7 @@ export async function requestUserPermission() {
 export async function getFCMToken() {
   
   // await registerDeviceForRemoteMessages(messaging);
-  const token = await getToken(messagingInstance);
+  const token = await getToken(getMessagingInstance());
   // const token = await messaging().getToken();
   console.log('FCM Token:', token);
   return token;
@@ -24,9 +21,7 @@ export async function getFCMToken() {
 
 export async function listenToNotifications(dispatch) {
   console.log('listenToNotifications', )
-  // Когда приложение в Foreground
-  const app = getApp(); // инициализирует текущее Firebase-приложение
-  const messagingInstance = getMessaging(app);
+  const messagingInstance = getMessagingInstance();
 
   // Когда пользователь нажимает на уведомление при Background/Closed
   

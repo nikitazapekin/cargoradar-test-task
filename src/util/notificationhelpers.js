@@ -1,12 +1,12 @@
-import messaging, { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, requestPermission } from '@react-native-firebase/messaging';
+import { getInitialNotification, getMessaging, getToken, onNotificationOpenedApp, requestPermission } from '@react-native-firebase/messaging';
 import { get } from '../store/features/api/user-api';
 import { setNavigationObjTo } from '../store/features/userSlice';
 import { setTestData } from '../store/features/loginSlice';
 
-const messagingInstance = getMessaging();
+const getMessagingInstance = () => getMessaging();
 
 export async function requestUserPermissionNotif() {
-  const authorizationStatus = await requestPermission(messagingInstance);
+  const authorizationStatus = await requestPermission(getMessagingInstance());
   if (authorizationStatus) {
     console.log('Permission status:', authorizationStatus);
     return 'granted'
@@ -16,10 +16,54 @@ export async function requestUserPermissionNotif() {
 export async function getFCMToken() {
   
   // await registerDeviceForRemoteMessages(messaging);
-  const token = await getToken(messagingInstance);
+  const token = await getToken(getMessagingInstance());
   // const token = await messaging().getToken();
   console.log('FCM Token:', token);
   return token;
+}
+
+export async function listenToNotifications(dispatch) {
+  try {
+    const messagingInstance = getMessagingInstance();
+
+    const notificationOpen = await getInitialNotification(messagingInstance);
+    if (notificationOpen != null) {
+      console.log(
+        'App was opened by tapping on a notification:',
+        notificationOpen,
+      );
+
+      if (notificationOpen?.data && notificationOpen?.data?.partnerId) {
+        const obj = {
+          type: notificationOpen.data.type,
+          partnerId: notificationOpen.data.partnerId,
+          partnerRole: notificationOpen.data.partnerRole,
+          tenderId: notificationOpen.data.tenderId,
+        };
+        dispatch(setNavigationObjTo(obj));
+        return;
+      }
+    }
+
+    onNotificationOpenedApp(messagingInstance, remoteMessage => {
+      if (remoteMessage?.data && remoteMessage?.data?.partnerId) {
+        const obj = {
+          type: remoteMessage.data.type,
+          partnerId: remoteMessage.data.partnerId,
+          partnerRole: remoteMessage.data.partnerRole,
+          tenderId: remoteMessage.data.tenderId,
+        };
+        dispatch(setNavigationObjTo(obj));
+      }
+
+      console.log(
+        'Notification caused app to open from background or terminated state:',
+        remoteMessage,
+      );
+    });
+  } catch (error) {
+    console.warn('listenToNotifications failed:', error);
+  }
 }
 
 export async function onOpenChatWithPush(obj,userProfile,navigation,setIsLoading,dispatch) {
