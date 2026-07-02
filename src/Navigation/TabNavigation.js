@@ -500,6 +500,8 @@ const ProfileScreenStack = ({route, navigation}) => {
   )
 }
 const CreateScreenStack = ({route, navigation}) => {
+  const showWelcomeCaurusel = useSelector((state) => state.login.showWelcomeCaurusel)
+
   // //!!!! hide tab bar actual
   // Platform.OS==='android' ? React.useLayoutEffect(() => {
   //   const routeName = getFocusedRouteNameFromRoute(route);
@@ -513,11 +515,18 @@ const CreateScreenStack = ({route, navigation}) => {
   // : null
   
   return (
-    <Create.Navigator
-      initialRouteName="CreateTender"
-      screenOptions={{
+    <Create.Navigator screenOptions={{
       headerShown: false
     }}>
+      {
+        showWelcomeCaurusel ?
+        <Search.Screen name="Splash" component={SplashScreen} 
+          options={{
+            headerShown: false
+          }}
+        />
+        : null
+      }
       <Create.Screen name="CreateTender" component={CreateTenderScreen} options={({route})=>({
         })}
       />
@@ -817,7 +826,6 @@ export const TabNavigation = ({navigation}) => {
         null
       } 
       <Tab.Navigator
-        initialRouteName={role === 'driver' ? 'SearchTab' : 'CreateTab'}
         screenOptions={({route}) => ({
           headerShown: false,
           tabBarStyle: {
