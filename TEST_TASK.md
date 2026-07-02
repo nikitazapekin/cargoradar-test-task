@@ -39,17 +39,6 @@ CargoRadar — мобильное приложение на React Native для 
 4. Команду, которой запускали проект.
 5. Если были ошибки при запуске — кратко опишите, как их решили.
 
-
-1. https://github.com/nikitazapekin/cargoradar-test-task/pull/1
-2. - в android/app/build.gradle убрал строку apply plugin: 'com.google.gms.google-services' так как из-за нее не проходила сборка проека
-   - в android/gradle/wrapper/gradle-wrapper.properties обновил версию для grandle
-   - в android/build.gradle обновил версию зависимости 
-   - в android/gradle.properties добавил строку с директорией для временных файлов grandle
-   - в android/local.properties автоматически добавляется переменная пути до  SDK 
-   - в src/components/DropDownListCustom.js  немного форматировал код и переписал без FlatList так как появлялась ошибка
-   VirtualizedLists should never be nested inside plain ScrollViews with the same orientation
-   - в src/Navigation/AppNavigation.js обновил код так как listenToNotifications оказывался undefined из-за того что firebase не настроен. Это необходимо чтобы приложение не падало после запуска
-   
 ## Ориентир по времени
 
 2–4 часа.
